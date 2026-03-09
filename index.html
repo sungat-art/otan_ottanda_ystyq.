@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отан оттан да ыстық - Интерактивті сабақ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Классикалық стильге арналған қаріптер */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+        
+        body { 
+            font-family: 'Lora', serif; 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://bilim-all.kz/uploads/images/2016/02/28/400x276/cc2956acdcfda359ff799948104d3e84.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: #1a1a1a;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; letter-spacing: 0.02em; }
+
+        .card { 
+            background: rgba(252, 250, 242, 0.9); 
+            backdrop-filter: blur(15px);
+            border-radius: 1rem; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+            border: 2px solid rgba(184, 134, 11, 0.3); 
+        }
+
+        .step-content { display: none; }
+        .step-content.active { display: block; animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .nav-btn {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(184, 134, 11, 0.5);
+            transition: all 0.3s;
+        }
+
+        .btn-active {
+            background-color: #7f1d1d !important;
+            color: #fef3c7 !important;
+            border-color: #d4af37 !important;
+        }
+
+        .success-bg { background-color: #d1fae5 !important; border-color: #10b981 !important; }
+        .error-bg { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+        .success-feedback { color: #14532d; font-weight: 900; font-style: italic; }
+        .error-feedback { color: #991b1b; font-weight: 900; font-style: italic; }
+        
+        .poem-text { line-height: 2.2; white-space: pre-line; font-size: 1.25rem; color: #2c2c2c; font-style: italic; }
+        .separator { height: 2px; background: linear-gradient(to right, transparent, #b8860b, transparent); margin: 1.5rem 0; }
+
+        .music-toggle {
+            position: fixed; bottom: 30px; right: 30px; z-index: 100;
+            background: rgba(252, 250, 242, 0.9); width: 60px; height: 60px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.3); border: 2px solid #b8860b;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-12 min-h-screen">
+
+    <audio id="bgMusic" loop src="music.mp3"></audio>
+
+    <!-- Сабақты бастау терезесі -->
+    <div id="startOverlay" class="fixed inset-0 bg-black/95 z-[200] flex items-center justify-center backdrop-blur-xl">
+        <div class="text-center p-10 card max-w-md border-4 border-double border-[#b8860b]">
+            <h2 class="text-4xl font-black mb-6 text-red-900 leading-tight italic">Отан оттан да ыстық</h2>
+            <div class="separator"></div>
+            <p class="mb-8 font-bold text-gray-800 text-lg">7-сынып. Интерактивті сабақты бастау үшін батырманы басыңыз.</p>
+            <button onclick="startLesson()" class="w-full bg-[#7f1d1d] text-[#fef3c7] py-6 rounded-lg font-black text-2xl hover:bg-red-950 shadow-2xl transition transform hover:scale-105 active:scale-95 border-2 border-[#d4af37]">
+                САБАҚТЫ БАСТАУ
+            </button>
+        </div>
+    </div>
+
+    <div class="music-toggle" id="musicBtn" onclick="toggleMusic()">
+        <span id="musicIcon" style="font-size: 28px;">🔇</span>
+    </div>
+
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center mb-12 bg-[#fcfaf2]/90 backdrop-blur-md p-10 rounded-2xl shadow-2xl border-b-8 border-red-900 relative">
+            <div class="absolute top-0 left-0 p-2 text-[#b8860b]">⚜️</div>
+            <div class="absolute top-0 right-0 p-2 text-[#b8860b]">⚜️</div>
+            <h1 class="text-5xl md:text-6xl font-black text-red-950 mb-4 italic uppercase">Отан оттан да ыстық</h1>
+            <div class="separator"></div>
+            <p class="text-gray-900 font-bold text-xl italic uppercase tracking-widest">Жеңіс күні. Ұлы ерлікке тағзым</p>
+        </header>
+
+        <!-- Навигация (8 бөлім) -->
+        <nav class="flex flex-wrap justify-center gap-3 mb-12">
+            <button onclick="showStep(1)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-1">I. Ой шақыру</button>
+            <button onclick="showStep(2)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-2">II. Картина</button>
+            <button onclick="showStep(3)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-3">III. Мәтін</button>
+            <button onclick="showStep(4)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-4">IV. Теңеулер</button>
+            <button onclick="showStep(5)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-5">V. Салыстыру</button>
+            <button onclick="showStep(6)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-6">VI. Тілдік бағдар</button>
+            <button onclick="showStep(7)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-7">VII. Қорытынды</button>
+            <button onclick="showStep(8)" class="nav-btn px-4 py-3 rounded-lg shadow-lg flex-1 min-w-[120px]" id="btn-8">VIII. Рефлексия</button>
+        </nav>
+
+        <!-- БӨЛІМ 1: Ой шақыру -->
+        <section id="step-1" class="step-content active card p-10">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">1. Тарихи сауалнама</h2>
+            <div class="space-y-12">
+                <div>
+                    <p class="text-2xl font-bold mb-6 text-black">1. Ұлы Отан соғысы қай жылдары болды?</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <button onclick="checkQuiz(this, true, 'q1-feedback')" class="p-5 border-2 border-black/20 rounded-xl font-bold text-xl hover:bg-white/50 transition italic">1941-1945</button>
+                        <button onclick="checkQuiz(this, false, 'q1-feedback')" class="p-5 border-2 border-black/20 rounded-xl font-bold text-xl hover:bg-white/50 transition italic">1914-1918</button>
+                        <button onclick="checkQuiz(this, false, 'q1-feedback')" class="p-5 border-2 border-black/20 rounded-xl font-bold text-xl hover:bg-white/50 transition italic">1939-1945</button>
+                    </div>
+                    <p id="q1-feedback" class="text-2xl h-8"></p>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold mb-6 text-black">2. Неліктен бұл соғыс «Отан соғысы» деп аталды?</p>
+                    <div class="flex flex-col gap-4 mb-4">
+                        <button onclick="checkQuiz(this, false, 'q2-feedback')" class="p-5 border-2 border-black/20 rounded-xl font-bold text-xl hover:bg-white/50 text-left transition italic">Өзге елді басып алу мақсатында болғандықтан</button>
+                        <button onclick="checkQuiz(this, true, 'q2-feedback')" class="p-5 border-2 border-black/20 rounded-xl font-bold text-xl hover:bg-white/50 text-left transition italic">Өз Отанын басқыншылардан азат ету жолындағы күрес болғандықтан</button>
+                    </div>
+                    <p id="q2-feedback" class="text-2xl h-8"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БӨЛІМ 2: Картина -->
+        <section id="step-2" class="step-content card p-10">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">2. Картинамен жұмыс</h2>
+            <div class="grid md:grid-cols-2 gap-10">
+                <div class="bg-black/20 rounded-xl overflow-hidden shadow-2xl border-4 border-[#b8860b] min-h-[350px]">
+                    <img src="https://bilim-all.kz/uploads/images/2016/02/28/400x276/cc2956acdcfda359ff799948104d3e84.jpg" alt="И. Хавренконың «Қанды шайқас» картинасы" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                </div>
+                <div class="space-y-6">
+                    <div class="p-6 bg-blue-100/30 border-l-8 border-blue-900 rounded-r-xl shadow-inner">
+                        <span class="font-black text-blue-950 block mb-3 text-xl uppercase tracking-tighter">Солдаттар бейнесі:</span>
+                        <input type="text" placeholder="Олардың рухы мен ерлігі туралы жазыңыз..." class="w-full p-4 border-2 border-blue-300 rounded-lg focus:ring-4 focus:ring-blue-400 outline-none font-bold bg-white/60 italic text-lg shadow-sm">
+                    </div>
+                    <div class="p-6 bg-red-100/30 border-l-8 border-red-900 rounded-r-xl shadow-inner">
+                        <span class="font-black text-red-950 block mb-3 text-xl uppercase tracking-tighter">Зардап шеккен жер:</span>
+                        <input type="text" placeholder="Өртенген жер нені меңзейді?" class="w-full p-4 border-2 border-red-300 rounded-lg focus:ring-4 focus:ring-red-400 outline-none font-bold bg-white/60 italic text-lg shadow-sm">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БӨЛІМ 3: Мәтін -->
+        <section id="step-3" class="step-content card p-10">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">3. Поэзия минуттары</h2>
+            <div class="bg-white/50 backdrop-blur-sm p-10 rounded-2xl border-2 border-[#b8860b]/30 poem-text shadow-inner h-[500px] overflow-y-auto mb-10">
+                <div class="text-center mb-8">
+                    <span class="text-3xl font-black text-red-950 italic">«Қасірет пен ерлік»</span><br>
+                    <span class="text-lg font-bold text-gray-700 uppercase tracking-widest">— Фариза Оңғарсынова</span>
+                </div>
+                Отырды әйел еміреніп, емізіп тұңғыш ұлын,
+                Естігендей жалқы үнін жыл құсының,
+                Аймалайды елжіреп балапанын
+                Ұмыттырған талайғы мұңды сырын,
+                Сезіндірген аналық бақытты алғаш
+                Еріндерін қызықтап тұңғышының.
+                Бақыттылық!
+                Отыр еді көзінде жақұт тұнып –
+                “Соғыс!” деген бір сөзден есеңгіреп
+                Зәресі ұшты орнынан атып тұрып.
+
+                Көк мөлдір көркем аспанға
+                Моншақтан шашу шашқанда,
+                Ақ ұлпа бұлттар қымсынып,
+                Көкжиектерден қашқанда,
+                Сүйеніп балғын жас талға
+                Өрім қыз сырын ашқанда,
+                Адамдар аппақ көңілмен
+                Бақытын аңсап өмірден
+                Бар әлем титтей кірбіңсіз
+                Армандай мөлдір көрінген,
+                Самала саумал шақтарда
+                Жүректерден жыр төгілген
+
+                Ілезде сөніп бар үміт,
+                Тұманнан тыныс тарылып,
+                Басталды соғыс дегенде
+                Адамдар қалды аңырып.
+                Дөңбекшіп жатты дүние
+                Қасірет бұлтын жамылып.
+            </div>
+
+            <div class="p-8 bg-[#fcfaf2]/70 border-2 border-dashed border-[#b8860b]/50 rounded-2xl shadow-xl">
+                <h3 class="text-2xl font-black text-red-900 mb-6 italic uppercase tracking-widest text-center">Өлең бойынша ой бөлісіңдер</h3>
+                <p class="text-xl font-bold text-gray-900 mb-4 underline decoration-red-900/30">Ойбөліске қойылатын талаптар:</p>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 mb-10 text-lg font-bold text-gray-800 italic list-none">
+                    <li><span class="text-[#b8860b]">⚜️</span> тақырыптан ауытқымау;</li>
+                    <li><span class="text-[#b8860b]">⚜️</span> берілген уақыттан асырмау;</li>
+                    <li><span class="text-[#b8860b]">⚜️</span> сөз әдебін сақтау;</li>
+                    <li><span class="text-[#b8860b]">⚜️</span> тіл сауаттылығы;</li>
+                    <li><span class="text-[#b8860b]">⚜️</span> мақал-мәтелдерді қолдану;</li>
+                    <li><span class="text-[#b8860b]">⚜️</span> өзіндік көзқарасты жеткізу.</li>
+                </ul>
+
+                <div class="mt-8">
+                    <label for="poemResponse" class="block text-xl font-black text-red-950 mb-3 italic">Сенің ойың:</label>
+                    <textarea id="poemResponse" rows="5" class="w-full p-6 border-2 border-[#b8860b]/40 rounded-xl focus:ring-4 focus:ring-red-200 outline-none font-bold text-xl bg-white/90 italic shadow-inner" placeholder="Өлеңнен алған әсеріңді, өз ойыңды осында жаз..."></textarea>
+                    <button onclick="submitResponse('poemResponse', 'poemStatus')" class="mt-4 bg-red-900 text-[#fef3c7] px-12 py-4 rounded-lg font-black text-xl hover:bg-red-950 transition border-2 border-[#d4af37] shadow-2xl">ЖАУАПТЫ ЖІБЕРУ</button>
+                    <p id="poemStatus" class="mt-6 font-black text-2xl text-green-800 italic hidden animate-pulse">✅ Жауабың қабылданды! Жарайсың!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БӨЛІМ 4: Теңеулер -->
+        <section id="step-4" class="step-content card p-10">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">4. Теңеулер талдауы</h2>
+            <div id="matching-game" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4" id="left-col">
+                    <div class="p-5 border-2 border-black/10 rounded-xl bg-white/40 cursor-pointer font-bold text-lg hover:bg-red-100 transition italic" data-match="1">«жалқы үнін жыл құсының естігендей»</div>
+                    <div class="p-5 border-2 border-black/10 rounded-xl bg-white/40 cursor-pointer font-bold text-lg hover:bg-red-100 transition italic" data-match="2">«көзінде жақұт тұнып»</div>
+                    <div class="p-5 border-2 border-black/10 rounded-xl bg-white/40 cursor-pointer font-bold text-lg hover:bg-red-100 transition italic" data-match="3">«қасірет бұлтын жамылып»</div>
+                </div>
+                <div class="space-y-4" id="right-col">
+                    <div class="p-5 border-2 border-black/10 rounded-xl bg-white/40 cursor-pointer font-bold text-lg hover:bg-green-100 transition italic" data-match="2">Мөлдірлік пен бақыттың нышаны</div>
+                    <div class="p-5 border-2 border-black/10 rounded-xl bg-white/40 cursor-pointer font-bold text-lg hover:bg-green-100 transition italic" data-match="1">Жаңа өмір пен көктемгі үміт</div>
+                    <div class="p-5 border-2 border-black/10 rounded-xl bg-white/40 cursor-pointer font-bold text-lg hover:bg-green-100 transition italic" data-match="3">Ауыр қайғының бүкіл әлемді басуы</div>
+                </div>
+            </div>
+            <button onclick="checkMatching()" class="mt-10 bg-red-900 text-[#fef3c7] px-12 py-5 rounded-lg font-black text-xl shadow-xl hover:bg-red-950 transition border-2 border-[#d4af37]">ТЕКСЕРУ</button>
+            <p id="match-feedback" class="mt-10 font-black text-4xl h-12 text-center italic"></p>
+        </section>
+
+        <!-- БӨЛІМ 5: Салыстыру -->
+        <section id="step-5" class="step-content card p-10">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">5. Ортақ идеялар үндестігі</h2>
+            <p class="text-xl font-bold mb-6 text-gray-800">Ф. Оңғарсынова мен Б. Бұлқышев шығармаларына тән ортақ идеяларды таңдаңыз:</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <label class="flex items-center p-6 border-2 border-black/10 rounded-2xl cursor-pointer bg-white/40 hover:bg-red-50 transition-all group">
+                    <input type="checkbox" class="mr-5 w-8 h-8 accent-red-900" data-correct="true">
+                    <span class="font-black text-xl group-hover:text-red-950">Бейбіт өмірдің баға жетпес құндылығы</span>
+                </label>
+                <label class="flex items-center p-6 border-2 border-black/10 rounded-2xl cursor-pointer bg-white/40 hover:bg-red-50 transition-all group">
+                    <input type="checkbox" class="mr-5 w-8 h-8 accent-red-900" data-correct="true">
+                    <span class="font-black text-xl group-hover:text-red-950">Болашақ ұрпақ үшін жасалған ерлік</span>
+                </label>
+                <label class="flex items-center p-6 border-2 border-black/10 rounded-2xl cursor-pointer bg-white/40 hover:bg-red-50 transition-all group">
+                    <input type="checkbox" class="mr-5 w-8 h-8 accent-red-900" data-correct="false">
+                    <span class="font-black text-xl group-hover:text-red-950">Заманауи техникалық жетістіктер</span>
+                </label>
+                <label class="flex items-center p-6 border-2 border-black/10 rounded-2xl cursor-pointer bg-white/40 hover:bg-red-50 transition-all group">
+                    <input type="checkbox" class="mr-5 w-8 h-8 accent-red-900" data-correct="true">
+                    <span class="font-black text-xl group-hover:text-red-950">Отанға деген шексіз сүйіспеншілік</span>
+                </label>
+            </div>
+            <button onclick="checkComparison()" class="mt-4 bg-red-900 text-[#fef3c7] px-12 py-5 rounded-lg font-black text-xl shadow-xl hover:bg-red-950 border-2 border-[#d4af37]">ЖАУАПТЫ ТЕКСЕРУ</button>
+            <p id="comp-feedback" class="mt-8 text-3xl font-black text-center italic h-10"></p>
+        </section>
+
+        <!-- БӨЛІМ 6: Тілдік бағдар -->
+        <section id="step-6" class="step-content card p-10">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">6. Тілдік бағдар: Оқшау сөздер</h2>
+            <div class="space-y-12">
+                <div class="p-8 bg-white/50 rounded-2xl border-2 border-[#b8860b]/30 shadow-sm">
+                    <p class="text-2xl font-black text-black mb-6 italic">1. «Аттан, <span class="text-red-900 underline underline-offset-8 decoration-4">құрбыларым</span>, жауға қарсы!»</p>
+                    <select onchange="checkSelect(this, 'қаратпа', 'g1-feedback')" class="w-full p-5 border-2 rounded-xl bg-white/90 font-black text-xl focus:ring-4 focus:ring-red-400 outline-none">
+                        <option value="">— Санатты таңдаңыз —</option>
+                        <option value="қаратпа">Қаратпа сөз</option>
+                        <option value="қыстырма">Қыстырма сөз</option>
+                    </select>
+                    <p id="g1-feedback" class="mt-4 text-2xl h-8"></p>
+                </div>
+                <div class="p-8 bg-white/50 rounded-2xl border-2 border-[#b8860b]/30 shadow-sm">
+                    <p class="text-2xl font-black text-black mb-6 italic">2. «<span class="text-red-900 underline underline-offset-8 decoration-4">Несін жасырайын</span>, басында атаққа ұмтылдым».</p>
+                    <select onchange="checkSelect(this, 'қыстырма', 'g2-feedback')" class="w-full p-5 border-2 rounded-xl bg-white/90 font-black text-xl focus:ring-4 focus:ring-red-400 outline-none">
+                        <option value="">— Санатты таңдаңыз —</option>
+                        <option value="қаратпа">Қаратпа сөз</option>
+                        <option value="қыстырма">Қыстырма сөз</option>
+                    </select>
+                    <p id="g2-feedback" class="mt-4 text-2xl h-8"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БӨЛІМ 7: Қорытынды -->
+        <section id="step-7" class="step-content card p-10 text-center">
+            <h2 class="text-4xl font-bold mb-8 text-red-950 border-b-2 border-red-200 pb-4 italic">7. Сабақты түйіндеу</h2>
+            <p class="text-2xl font-bold text-gray-900 leading-relaxed mb-8">
+                «Отан үшін отқа түс — күймейсің» дейді халқымыз. 
+                Бүгінгі сабақта біз Жеңіс күнінің қадірін, Фариза Оңғарсынованың өлеңі арқылы соғыстың қасіреті мен ерліктің мәнін түсіндік.
+            </p>
+            <div class="bg-red-900/10 p-10 rounded-2xl border-2 border-red-900/30 italic text-2xl font-bold">
+                "Ер есімі — ел есінде. Соғыс ардагерлерінің ерлігі мәңгілік ұмытылмайды!"
+            </div>
+            <button onclick="showStep(8)" class="mt-12 bg-[#7f1d1d] text-[#fef3c7] px-12 py-6 rounded-lg font-black text-2xl shadow-2xl border-2 border-[#d4af37]">КЕЛЕСІ: РЕФЛЕКСИЯ</button>
+        </section>
+
+        <!-- БӨЛІМ 8: Рефлексия -->
+        <section id="step-8" class="step-content card p-12 text-center pb-20">
+            <h3 class="font-black text-4xl mb-8 text-red-950 italic uppercase tracking-wider">VIII. Сабақ бойынша рефлексия</h3>
+            <div class="separator"></div>
+            <p class="text-xl font-bold text-gray-700 mb-8 italic">Бүгінгі сабақтан алған әсеріңіз бен ой-түйініңізді төмендегі өріске жазыңыз:</p>
+            <textarea id="reflection" rows="6" class="w-full p-8 border-2 border-[#b8860b]/30 rounded-2xl mb-10 focus:ring-4 focus:ring-red-400 outline-none font-bold text-2xl bg-white/80 italic shadow-inner" placeholder="Мен бүгін білдім... Мені таңғалдырды... Болашақта..."></textarea>
+            <button onclick="submitResponse('reflection', 'finalStatus')" class="bg-black text-white px-20 py-8 rounded-2xl font-black text-3xl hover:bg-red-950 transition shadow-2xl transform hover:scale-105 active:scale-95 border-4 border-white/20 uppercase tracking-widest">ЖАУАПТЫ САҚТАУ</button>
+            <p id="finalStatus" class="mt-6 font-black text-red-800 text-2xl italic hidden">Сабақты аяқтау үшін «Сабақты аяқтау» батырмасын басыңыз...</p>
+            <button id="finishBtn" onclick="finishLesson()" class="mt-10 hidden bg-red-900 text-white px-16 py-6 rounded-2xl shadow-2xl font-black text-3xl hover:bg-red-950 border-4 border-[#d4af37] animate-bounce">САБАҚТЫ АЯҚТАУ</button>
+        </section>
+    </div>
+
+    <!-- АЯҚТАУ МОДАЛЬДІ ТЕРЕЗЕСІ -->
+    <div id="modal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center p-4 z-[300] backdrop-blur-2xl">
+        <div class="bg-[#fcfaf2] p-16 rounded-[3rem] max-w-xl w-full text-center shadow-[0_0_100px_rgba(184,134,11,0.3)] border-8 border-double border-[#b8860b]">
+            <div class="text-[100px] mb-8 animate-bounce">🎖️</div>
+            <h2 class="text-5xl font-black mb-6 text-red-950 italic uppercase">ЖАРАЙСЫҢ!</h2>
+            <div class="separator"></div>
+            <p class="text-gray-900 font-bold text-2xl mb-12 italic">Сен сабақты үздік аяқтадың. <br>Ерлік ешқашан ұмытылмайды!</p>
+            <button onclick="closeModal()" class="w-full bg-red-900 text-[#fef3c7] py-6 rounded-2xl font-black text-2xl hover:bg-red-950 transition shadow-xl border-2 border-[#d4af37]">ЖАБУ</button>
+        </div>
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        const startOverlay = document.getElementById('startOverlay');
+        let isMusicPlaying = false;
+
+        function startLesson() {
+            startOverlay.classList.add('hidden');
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                musicIcon.innerText = '🎵';
+            }).catch(e => console.log("Audio play failed:", e));
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) { bgMusic.pause(); musicIcon.innerText = '🔇'; } 
+            else { bgMusic.play(); musicIcon.innerText = '🎵'; }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + step).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('btn-active'));
+            document.getElementById('btn-' + step).classList.add('btn-active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // КВИЗ ТЕКСЕРУ (1-БӨЛІМ)
+        function checkQuiz(btn, isCorrect, feedbackId) {
+            const parent = btn.parentElement;
+            const feedbackEl = document.getElementById(feedbackId);
+            parent.querySelectorAll('button').forEach(b => {
+                b.disabled = true;
+                b.style.opacity = "0.4";
+            });
+            btn.style.opacity = "1";
+            if (isCorrect) {
+                btn.classList.add('success-bg');
+                feedbackEl.innerText = "✅ ДҰРЫС!";
+                feedbackEl.className = "success-feedback text-2xl h-8";
+            } else {
+                btn.classList.add('error-bg');
+                feedbackEl.innerText = "❌ ҚАТЕ! Қайта ойланыңыз...";
+                feedbackEl.className = "error-feedback text-2xl h-8";
+            }
+        }
+
+        // ТАҢДАУДЫ ТЕКСЕРУ (6-БӨЛІМ)
+        function checkSelect(select, correctValue, feedbackId) {
+            const feedbackEl = document.getElementById(feedbackId);
+            if (select.value === correctValue) {
+                feedbackEl.innerText = "✅ ДҰРЫС!";
+                feedbackEl.className = "success-feedback text-2xl h-8 mt-4";
+            } else if (select.value === "") {
+                feedbackEl.innerText = "";
+            } else {
+                feedbackEl.innerText = "❌ ҚАТЕ!";
+                feedbackEl.className = "error-feedback text-2xl h-8 mt-4";
+            }
+        }
+
+        // СӘЙКЕСТЕНДІРУ ОЙЫНЫ (4-БӨЛІМ)
+        let selectedLeft = null, selectedRight = null;
+        document.querySelectorAll('#left-col > div').forEach(el => {
+            el.addEventListener('click', () => {
+                if (el.classList.contains('bg-green-700')) return;
+                document.querySelectorAll('#left-col > div').forEach(d => { if (!d.classList.contains('bg-green-700')) d.classList.remove('bg-red-100', 'border-red-900'); });
+                el.classList.add('bg-red-100', 'border-red-900');
+                selectedLeft = el;
+            });
+        });
+        document.querySelectorAll('#right-col > div').forEach(el => {
+            el.addEventListener('click', () => {
+                if (el.classList.contains('bg-green-700')) return;
+                document.querySelectorAll('#right-col > div').forEach(d => { if (!d.classList.contains('bg-green-700')) d.classList.remove('bg-green-100', 'border-green-900'); });
+                el.classList.add('bg-green-100', 'border-green-900');
+                selectedRight = el;
+            });
+        });
+
+        function checkMatching() {
+            const feedback = document.getElementById('match-feedback');
+            if (!selectedLeft || !selectedRight) { feedback.innerText = "Екі жақты да таңдаңыз!"; feedback.className = "error-feedback mt-10 text-4xl"; return; }
+            if (selectedLeft.dataset.match === selectedRight.dataset.match) {
+                selectedLeft.className = "p-5 border-2 rounded-xl bg-green-700 border-green-900 text-white font-black italic";
+                selectedRight.className = "p-5 border-2 rounded-xl bg-green-700 border-green-900 text-white font-black italic";
+                feedback.innerText = "✅ ДҰРЫС!";
+                feedback.className = "success-feedback mt-10 text-4xl";
+            } else {
+                feedback.innerText = "❌ ҚАТЕ!";
+                feedback.className = "error-feedback mt-10 text-4xl";
+                selectedLeft.classList.remove('bg-red-100', 'border-red-900');
+                selectedRight.classList.remove('bg-green-100', 'border-green-900');
+            }
+            selectedLeft = null; selectedRight = null;
+        }
+
+        // САЛЫСТЫРУДЫ ТЕКСЕРУ (5-БӨЛІМ)
+        function checkComparison() {
+            const checks = document.querySelectorAll('#step-5 input');
+            const feedback = document.getElementById('comp-feedback');
+            let allCorrect = true;
+            checks.forEach(c => { if (c.checked !== (c.dataset.correct === "true")) allCorrect = false; });
+            if(allCorrect) { feedback.innerText = "✅ ДҰРЫС ТАЛДАУ!"; feedback.className = "success-feedback mt-8 text-3xl"; } 
+            else { feedback.innerText = "❌ ҚАТЕЛІКТЕР БАР!"; feedback.className = "error-feedback mt-8 text-3xl"; }
+        }
+
+        // ЖАУАПТЫ ЖІБЕРУ ЖӘНЕ САҚТАУ
+        function submitResponse(textareaId, statusId) {
+            const text = document.getElementById(textareaId).value;
+            if (text.trim().length < 5) { alert("Жауап тым қысқа. Ойыңды толықтырып жаз."); return; }
+            document.getElementById(statusId).classList.remove('hidden');
+            if (textareaId === 'reflection') { document.getElementById('finishBtn').classList.remove('hidden'); }
+        }
+
+        function finishLesson() { document.getElementById('modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+        window.onload = () => showStep(1);
+    </script>
+</body>
+</html>
